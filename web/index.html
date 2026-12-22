@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PingStatusLight</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><div class="logo"><i></i><i></i><i></i></div><div><h1>PingStatusLight</h1><small>Мониторинг доступности по HTTP, HTTPS и ICMP Ping</small></div><span id="connection">Подключение…</span></header>
+<nav><button data-tab="dashboard" class="active">Обзор</button><button data-tab="network">Сеть</button><button data-tab="system">Система</button></nav>
+<div id="toasts" class="toast-stack" aria-live="polite" aria-relevant="additions"></div>
+<main>
+<section id="dashboard">
+<article class="resource-panel">
+  <div class="panel-heading"><h2>Ресурсы</h2><button id="refreshSites" type="button" disabled>Обновить</button><button id="add" type="button" disabled>+ Добавить</button></div>
+  <p class="hint">Введите HTTP/HTTPS-адрес или IPv4. Перетаскивайте строки за значок ⋮⋮ для изменения номера LED.</p>
+  <div class="table"><table class="resource-table"><thead><tr><th>LED</th><th>Адрес</th><th>Тип</th><th>Код</th><th class="response">Ответ</th><th>Вкл.</th><th><span class="sr-only">Удалить</span></th></tr></thead><tbody id="results"></tbody></table></div>
+  <div class="panel-footer"><small id="resourceInfo"></small><span id="dirtyNotice" role="status" hidden>Есть несохранённые изменения</span><button id="saveSites" class="primary save" disabled>Сохранить</button></div>
+</article>
+</section>
+<section id="network" hidden><article><h2>Подключение к роутеру</h2><div class="scan-controls"><button id="scan" type="button">Найти Wi-Fi сети</button><span id="scanStatus" role="status" aria-live="polite"></span></div><label>Найденные сети<select id="networks" disabled><option value="">Нажмите «Найти Wi-Fi сети»</option></select></label><label>SSID (можно ввести вручную)<input id="ssid" maxlength="32"></label><label>Новый пароль Wi-Fi<input id="wifiPassword" type="password" maxlength="63" placeholder="Оставьте пустым, чтобы сохранить текущий пароль"></label><label class="inline"><input type="checkbox" id="openWifi">Открытая Wi-Fi сеть (без пароля)</label><label>Имя устройства в сети<input id="hostname" maxlength="32"></label><p>При изменении сетевых настроек устройство перезапустится. Подключитесь по новому IP или имени устройства с суффиксом .local.</p><button class="primary save">Сохранить сетевые настройки</button></article></section>
+<section id="system" hidden>
+<article class="system-settings">
+  <h2>Светодиоды</h2>
+  <div class="led-settings">
+    <label class="led-count">Количество LED <input id="count" type="number" min="1" max="32" step="1" inputmode="numeric"></label>
+    <label class="brightness-control">Яркость <input id="brightness" type="range" min="1" max="100" step="1"><output id="brightnessValue" for="brightness">30%</output></label>
+  </div>
+  <div class="system-divider"></div>
+  <h2>Мониторинг</h2>
+  <div class="monitor-fields">
+    <label>Интервал опроса<span class="numeric-control"><input id="interval" type="number" min="5" max="3600" step="1" inputmode="numeric"><small>сек.</small></span></label>
+    <label title="Тайм-аут сетевой операции / Ping">Тайм-аут<span class="numeric-control"><input id="timeout" type="number" min="1000" max="15000" step="1" inputmode="numeric"><small>мс</small></span></label>
+    <label>Медленный ответ<span class="numeric-control"><input id="slow" type="number" min="100" max="15000" step="1" inputmode="numeric"><small>мс</small></span></label>
+    <label title="Количество ошибок до статуса «Недоступен»">Порог ошибок<span class="numeric-control"><input id="failures" type="number" min="1" max="10" step="1" inputmode="numeric"></span></label>
+    <label title="Количество успешных проверок для восстановления">Порог восстановления<span class="numeric-control"><input id="recovery" type="number" min="1" max="10" step="1" inputmode="numeric"></span></label>
+  </div>
+  <div class="system-actions"><button class="primary save" type="button">Сохранить</button></div>
+</article>
+<article class="diagnostic-panel">
+  <h2>Диагностика устройства</h2>
+  <div class="diag-heading"><small id="deviceModel">ESP8266 D1 Mini · —</small><span id="deviceHealth">Ожидание данных</span></div>
+  <div class="diag-grid diag-primary">
+    <div><small>Время непрерывной работы</small><strong id="uptime">—</strong></div>
+    <div><small>Свободная RAM</small><strong id="heap">—</strong></div>
+  </div>
+  <div class="diag-grid diag-secondary">
+    <div><small>Количество запусков (RTC)</small><span id="bootCount">—</span></div>
+    <div><small>Фрагментация памяти</small><span id="fragmentation">—</span></div>
+    <div><small>Минимум наблюдаемой RAM</small><span id="minHeap">—</span></div>
+    <div><small>Максимальный свободный блок</small><span id="maxBlock">—</span></div>
+    <div><small>Сигнал Wi-Fi</small><span id="wifiSignal">—</span></div>
+    <div><small>IP-адрес</small><span id="deviceIp">—</span></div>
+  </div>
+  <div class="diag-reset"><small>Причина последнего сброса</small><span id="resetReason">—</span></div>
+  <p id="resetInfo" class="diag-note"></p><p id="restartNotice" class="diag-note" role="status"></p><p id="tls" class="diag-note"></p>
+  <div class="system-actions"><button id="refresh" type="button">Обновить диагностику</button></div>
+</article>
+<article class="admin-panel">
+  <div class="admin-actions"><button id="showAdmin" type="button" aria-expanded="false" aria-controls="adminFields">Изменить пароль</button><button id="reset" class="danger" type="button" title="Удаляет настройки сети, ресурсов и администратора">Заводской сброс</button></div>
+  <div id="adminFields" hidden><label>Логин<input id="username" maxlength="32"></label><label>Новый пароль<input id="adminPassword" type="password" maxlength="64" placeholder="Оставьте пустым, чтобы сохранить текущий пароль"></label><div class="system-actions"><button class="primary save" type="button">Сохранить доступ</button></div></div>
+</article>
+</section>
+</main><footer>PingStatusLight <span id="version"></span></footer></body></html>
