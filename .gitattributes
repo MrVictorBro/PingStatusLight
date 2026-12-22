@@ -1,0 +1,15 @@
+# Все текстовые файлы — LF в репозитории и в рабочей папке
+* text=auto eol=lf
+
+# Скрипты Windows — CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Двоичные файлы не трогать
+*.bin binary
+*.wav binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.zip binary

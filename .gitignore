@@ -1,0 +1,36 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.pio/build/
+.pio/libdeps/
+.pio/packages/
+
+# VS Code (если есть)
+.vscode/
+
+# CLion / JetBrains
+.idea/
+*.iml
+cmake-build-*/
+
+# Сборка и временные файлы
+*.o
+*.d
+*.elf
+*.bin
+*.map
+*.a
+*.so
+*.dll
+*.exe
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Системные файлы
+.DS_Store
+Thumbs.db
